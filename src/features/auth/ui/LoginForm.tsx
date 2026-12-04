@@ -12,7 +12,7 @@ import { useLogin } from '../model/useLogin'
 import { useRedirectIfAuthenticated } from '../model/useRedirectIfAuthenticated'
 
 export function LoginForm({ next }: { next: Route }) {
-  const login = useLogin(next)
+  const login = useLogin()
   useRedirectIfAuthenticated(next)
 
   const {

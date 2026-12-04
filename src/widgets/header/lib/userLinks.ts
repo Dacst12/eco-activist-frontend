@@ -16,7 +16,15 @@ export function getUserLinks(user: User): UserLink[] {
             { href: routes.organizerEvents, label: 'Кабинет организатора' },
             { href: routes.newEvent, label: 'Создать мероприятие' },
           ]
-        : [{ href: routes.organizerPending, label: 'Статус заявки' }]
+        : [
+            {
+              href: routes.organizerPending,
+              label:
+                user.organizerStatus === 'incomplete'
+                  ? 'Завершить регистрацию'
+                  : 'Статус заявки',
+            },
+          ]
     case 'admin':
       return []
   }

@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
-import { getSafeNext, OrganizerPending } from '@/features/auth'
+import { getSafeNext, OrganizerRegistration } from '@/features/auth'
 
-export const metadata: Metadata = { title: 'Заявка отправлена — Эко Активист' }
+export const metadata: Metadata = {
+  title: 'Регистрация организатора — Эко Активист',
+}
 
 export default async function OrganizerPendingPage({
   searchParams,
@@ -10,9 +12,7 @@ export default async function OrganizerPendingPage({
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-12">
-      <section className="bg-surface rounded-card max-w-2xl p-6 sm:p-8">
-        <OrganizerPending next={next} />
-      </section>
+      <OrganizerRegistration next={next} />
     </main>
   )
 }

@@ -71,7 +71,7 @@ export function RegisterForm({ role, next }: RegisterFormProps) {
       <FormError message={errors.root?.server?.message} />
 
       <TextField
-        label="Имя"
+        label={role === 'organizer' ? 'Название организации' : 'Имя'}
         placeholder={
           role === 'organizer'
             ? 'Введите название организации'
