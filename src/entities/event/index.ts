@@ -21,6 +21,14 @@ export { EventLocationMap } from './ui/EventLocationMap'
 export { organizerEventsApi } from './api/organizer'
 export {
   organizerEventQueryKey,
+  organizerEventsOptions,
   useOrganizerEvent,
+  useOrganizerEvents,
 } from './api/organizerQueries'
 export { EventDetailsView } from './ui/EventDetailsView'
+export type {
+  OrganizerEventItem,
+  OrganizerEventsPage,
+  OrganizerEventsParams,
+  OrganizerEventsSection,
+} from './model/organizerEvents'

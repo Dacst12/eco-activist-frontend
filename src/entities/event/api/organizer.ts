@@ -4,6 +4,10 @@ import type {
   EventDetails,
   EventInput,
 } from '../model/types'
+import {
+  OrganizerEventsPage,
+  OrganizerEventsParams,
+} from '../model/organizerEvents'
 
 export const organizerEventsApi = {
   get: (id: string) =>
@@ -23,5 +27,10 @@ export const organizerEventsApi = {
   cancel: (id: string, data: CancelEventRequest) =>
     api
       .post<EventDetails>(`/organizer/events/${id}/cancel`, data)
+      .then((r) => r.data),
+
+  list: (params: OrganizerEventsParams) =>
+    api
+      .get<OrganizerEventsPage>('/organizer/events', { params })
       .then((r) => r.data),
 }

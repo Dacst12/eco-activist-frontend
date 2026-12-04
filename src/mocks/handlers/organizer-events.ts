@@ -9,6 +9,8 @@ import { events, pointsByType } from '../data/events'
 import { users } from '../data/users'
 import { readAccessToken } from '../lib/tokens'
 import { syncApplications } from '../lib/applications'
+import z from 'zod'
+import { listOrganizerEvents } from '../lib/organizerEvents'
 
 const HOUR = 60 * 60 * 1000
 
@@ -82,7 +84,28 @@ function fromInput(input: EventInput) {
   }
 }
 
+const listParams = z.object({
+  section: z.enum(['upcoming', 'ongoing', 'history']).optional(),
+  status: z.enum(['draft', 'published', 'cancelled', 'completed']).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(10),
+})
+
 export const organizerEventHandlers = [
+  http.get('*/api/organizer/events', ({ request }) => {
+    const organizer = getOrganizer(request)
+    if (organizer instanceof Response) return organizer
+
+    const query = Object.fromEntries(new URL(request.url).searchParams)
+    const parsed = listParams.safeParse(query)
+
+    if (!parsed.success) {
+      return problem(400, 'Некорректные параметры списка')
+    }
+
+    return HttpResponse.json(listOrganizerEvents(organizer.id, parsed.data))
+  }),
+
   http.get('*/api/organizer/events/:id', ({ request, params }) => {
     const organizer = getOrganizer(request)
     if (organizer instanceof Response) return organizer
