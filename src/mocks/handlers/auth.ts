@@ -16,6 +16,7 @@ import {
 } from '../lib/tokens'
 import { events } from '../data/events'
 
+const passwords = new Map(users.map((user) => [user.id, MOCK_PASSWORD]))
 const normalize = (login: string) => login.trim().toLowerCase()
 const findByLogin = (login: string) =>
   users.find((u) => normalize(u.login) === normalize(login))
@@ -31,7 +32,7 @@ export const authHandlers = [
     const { login, password } = (await request.json()) as LoginRequest
     const user = findByLogin(login)
 
-    if (!user || password !== MOCK_PASSWORD) {
+    if (!user || password !== passwords.get(user.id)) {
       return HttpResponse.json(
         { title: 'Неверный логин или пароль', status: 401 },
         { status: 401 }
@@ -66,6 +67,7 @@ export const authHandlers = [
       }),
     }
     users.push(user)
+    passwords.set(user.id, data.password)
     return authResponse(user, 201)
   }),
 
