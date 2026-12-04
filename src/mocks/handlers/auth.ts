@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import {
-  organizerProfileSchema,
+  saveOrganizerProfileSchema,
   type LoginRequest,
   type RegisterRequest,
   type User,
@@ -14,6 +14,7 @@ import {
   REFRESH_COOKIE,
   setRefreshCookie,
 } from '../lib/tokens'
+import { events } from '../data/events'
 
 const normalize = (login: string) => login.trim().toLowerCase()
 const findByLogin = (login: string) =>
@@ -96,7 +97,7 @@ export const authHandlers = [
     if (user.role !== 'organizer')
       return new HttpResponse(null, { status: 403 })
 
-    const parsed = organizerProfileSchema.safeParse(
+    const parsed = saveOrganizerProfileSchema.safeParse(
       await request.json().catch(() => null)
     )
 
@@ -107,6 +108,15 @@ export const authHandlers = [
           errors: parsed.error.flatten().fieldErrors,
         },
         { status: 400 }
+      )
+    }
+
+    const { name, contact, description } = parsed.data
+
+    if (name !== undefined && user.organizerStatus !== 'approved') {
+      return HttpResponse.json(
+        { title: 'Название можно изменить после одобрения' },
+        { status: 409 }
       )
     }
 
@@ -131,7 +141,17 @@ export const authHandlers = [
       )
     }
 
-    user.organizerProfile = parsed.data
+    if (name !== undefined && name !== user.name) {
+      user.name = name
+
+      for (const event of events) {
+        if (event.organizer.id === user.id) {
+          event.organizer.name = name
+        }
+      }
+    }
+
+    user.organizerProfile = { contact, description }
 
     if (user.organizerStatus === 'incomplete') {
       user.organizerStatus = 'pending'

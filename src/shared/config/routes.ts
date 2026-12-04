@@ -12,6 +12,7 @@ export const routes = {
   myImpact: '/account/points' as Route,
   organizerPending: '/register/pending',
   organizerEvents: '/organizer/events',
+  organizerProfile: '/organizer/profile',
   newEvent: '/organizer/events/new',
 } satisfies Record<string, Route>
 

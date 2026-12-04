@@ -16,5 +16,7 @@ export {
 } from './api/session'
 export {
   organizerProfileSchema,
+  saveOrganizerProfileSchema,
   type OrganizerProfile,
+  type SaveOrganizerProfile,
 } from './model/organizerProfile'

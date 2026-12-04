@@ -5,7 +5,7 @@ import type {
   RegisterRequest,
   User,
 } from '../model/types'
-import { OrganizerProfile } from '../model/organizerProfile'
+import { SaveOrganizerProfile } from '../model/organizerProfile'
 
 export const authApi = {
   login: (data: LoginRequest) =>
@@ -18,6 +18,6 @@ export const authApi = {
 
   me: () => api.get<User>('/auth/me').then((r) => r.data),
 
-  saveOrganizerProfile: (data: OrganizerProfile) =>
+  saveOrganizerProfile: (data: SaveOrganizerProfile) =>
     api.put<User>('/auth/me/organizer-profile', data).then((r) => r.data),
 }

@@ -13,7 +13,8 @@ export function getUserLinks(user: User): UserLink[] {
     case 'organizer':
       return user.organizerStatus === 'approved'
         ? [
-            { href: routes.organizerEvents, label: 'Кабинет организатора' },
+            { href: routes.organizerProfile, label: 'Кабинет организатора' },
+            { href: routes.organizerEvents, label: 'Мои мероприятия' },
             { href: routes.newEvent, label: 'Создать мероприятие' },
           ]
         : [
