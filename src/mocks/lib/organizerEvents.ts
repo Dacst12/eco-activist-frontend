@@ -53,6 +53,7 @@ export function listOrganizerEvents(
 
       return {
         ...toSummary(event),
+        meetingPoint: event.meetingPoint,
         status: effectiveStatus(event, now),
         confirmedCount: event.confirmedCount,
         pendingCount: event.pendingCount,

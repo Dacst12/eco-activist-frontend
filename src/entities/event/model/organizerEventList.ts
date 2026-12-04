@@ -1,5 +1,5 @@
-import type { OrganizerEventsSection } from '@/entities/event'
 import { routes } from '@/shared/config/routes'
+import type { OrganizerEventsSection } from './organizerEvents'
 
 export type Section = OrganizerEventsSection | 'drafts'
 
@@ -17,5 +17,9 @@ export function parseSection(value: unknown): Section {
 }
 
 export function listHref(section: Section, page = 1) {
+  if (section === 'history') {
+    return `${routes.organizerEventsHistory}?page=${page}` as const
+  }
+
   return `${routes.organizerEvents}?section=${section}&page=${page}` as const
 }

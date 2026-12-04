@@ -4,15 +4,11 @@ import {
   ApplicationStatusBlock,
   CancelParticipation,
 } from '@/features/event-registration'
-import { CITY_TIMEZONE_LABEL } from '@/shared/config/locale'
-import {
-  formatDateTime,
-  formatEventDate,
-  toCityDateKey,
-} from '@/shared/lib/date'
+
 import { Badge, buttonClass } from '@/shared/ui'
 import { useSession } from '@/entities/user'
 import { volunteerEventRoutes } from '@/shared/config/routes'
+import { EventFacts } from '@/entities/event/ui/EventFacts'
 
 type Props = {
   item: MyEventItem
@@ -25,11 +21,6 @@ export function ActiveEventCard({ item, asOf }: Props) {
   const { data: user } = useSession()
 
   const started = Date.parse(event.startsAt) <= asOf
-  const sameDay = toCityDateKey(event.startsAt) === toCityDateKey(event.endsAt)
-
-  const schedule = sameDay
-    ? formatEventDate(event.startsAt, event.endsAt)
-    : `${formatDateTime(event.startsAt)} — ${formatDateTime(event.endsAt)}`
 
   return (
     <article className="bg-surface border-line rounded-control space-y-5 border p-4 sm:p-6">
@@ -46,26 +37,7 @@ export function ActiveEventCard({ item, asOf }: Props) {
         {started && <Badge tone="neutral">Уже идёт</Badge>}
       </div>
 
-      <dl className="grid gap-3 sm:grid-cols-2">
-        <div>
-          <dt className="text-muted text-sm">Когда</dt>
-          <dd>
-            {schedule} ({CITY_TIMEZONE_LABEL})
-          </dd>
-        </div>
-
-        <div>
-          <dt className="text-muted text-sm">Где</dt>
-          <dd className="wrap-anywhere">{event.address}</dd>
-        </div>
-
-        {event.meetingPoint && (
-          <div className="sm:col-span-2">
-            <dt className="text-muted text-sm">Место встречи</dt>
-            <dd>{event.meetingPoint}</dd>
-          </div>
-        )}
-      </dl>
+      <EventFacts event={event} />
 
       <ApplicationStatusBlock
         status={application.status}

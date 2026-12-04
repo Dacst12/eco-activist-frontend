@@ -1,15 +1,29 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
 import { routes } from '@/shared/config/routes'
+import { Route } from 'next'
 
-export function AccountNav() {
-  const path = usePathname()
-  const active = path === routes.myEvents
-  const qr = /^\/account\/events\/[^/]+\/qr\/?$/.test(path)
+type Props = {
+  mainRoute?: {
+    href: Route
+    name: string
+  }
+  secondRoute: {
+    href: Route
+    name: string
+  }
+  showSecondRoute: boolean
+  hideRoutes: boolean
+}
 
-  if (!active && path !== routes.myEventsHistory && !qr) return null
+export function AccountNav({
+  mainRoute = { href: routes.account, name: 'В кабинет' },
+  secondRoute,
+  showSecondRoute,
+  hideRoutes,
+}: Props) {
+  if (hideRoutes) return null
 
   return (
     <nav
@@ -17,18 +31,18 @@ export function AccountNav() {
       className="border-line text-primary flex flex-wrap items-center justify-between gap-x-4 border-b font-medium"
     >
       <Link
-        href={routes.account}
+        href={mainRoute.href}
         className="inline-flex min-h-11 items-center hover:underline"
       >
-        ← В кабинет
+        ← {mainRoute.name}
       </Link>
 
-      {!qr && (
+      {showSecondRoute && (
         <Link
-          href={active ? routes.myEventsHistory : routes.myEvents}
+          href={secondRoute.href}
           className="inline-flex min-h-11 items-center hover:underline"
         >
-          {active ? 'История мероприятий' : 'Активные мероприятия'} →
+          {secondRoute.name} →
         </Link>
       )}
     </nav>

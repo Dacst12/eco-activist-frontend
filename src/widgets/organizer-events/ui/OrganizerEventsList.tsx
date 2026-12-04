@@ -1,11 +1,15 @@
 'use client'
 
 import Link from 'next/link'
-import { useOrganizerEvents } from '@/entities/event'
+import {
+  useOrganizerEvents,
+  listHref,
+  sections,
+  type Section,
+} from '@/entities/event'
 import { useSession } from '@/entities/user'
 import { Button, buttonClass } from '@/shared/ui'
-import { listHref, sections, type Section } from '../model/list'
-import { OrganizerEventCard } from './OrganizerEventCard'
+import { OrganizerEventsTable } from '@/widgets/organizer-events/ui/OrganizerEventsTable'
 
 const empty: Record<Section, string> = {
   upcoming: 'Предстоящих мероприятий пока нет.',
@@ -31,21 +35,25 @@ export function OrganizerEventsList({ section, page }: Props) {
 
   return (
     <div className="space-y-5">
-      <nav aria-label="Разделы мероприятий" className="flex flex-wrap gap-2">
-        {(Object.keys(sections) as Section[]).map((key) => (
-          <Link
-            key={key}
-            href={listHref(key)}
-            aria-current={section === key ? 'page' : undefined}
-            className={buttonClass(
-              section === key ? 'primary' : 'secondary',
-              'px-4 lg:min-w-0'
-            )}
-          >
-            {sections[key]}
-          </Link>
-        ))}
-      </nav>
+      {section !== 'history' && (
+        <nav aria-label="Разделы мероприятий" className="flex flex-wrap gap-2">
+          {(Object.keys(sections) as Section[])
+            .filter((key) => key !== 'history')
+            .map((key) => (
+              <Link
+                key={key}
+                href={listHref(key)}
+                aria-current={section === key ? 'page' : undefined}
+                className={buttonClass(
+                  section === key ? 'primary' : 'secondary',
+                  'px-4 lg:min-w-0'
+                )}
+              >
+                {sections[key]}
+              </Link>
+            ))}
+        </nav>
+      )}
 
       {query.isPending && <p role="status">Загружаем мероприятия…</p>}
 
@@ -66,16 +74,13 @@ export function OrganizerEventsList({ section, page }: Props) {
             </p>
           )}
 
-          <div className="grid gap-4 md:grid-cols-2">
-            {data.items.map((event) => (
-              <OrganizerEventCard
-                key={event.id}
-                event={event}
-                section={section}
-                asOf={query.dataUpdatedAt}
-              />
-            ))}
-          </div>
+          {data.items.length > 0 && (
+            <OrganizerEventsTable
+              items={data.items}
+              section={section}
+              asOf={query.dataUpdatedAt}
+            />
+          )}
 
           {(pages > 1 || page > 1) && (
             <nav

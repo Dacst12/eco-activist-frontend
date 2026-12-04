@@ -84,7 +84,7 @@ export function OrganizerRegistration({ next }: { next: Route }) {
 
     case 'approved':
       return (
-        <Link href={routes.organizerEvents} className={buttonClass('primary')}>
+        <Link href={routes.organizer} className={buttonClass('primary')}>
           В кабинет организатора
         </Link>
       )

@@ -32,3 +32,10 @@ export type {
   OrganizerEventsParams,
   OrganizerEventsSection,
 } from './model/organizerEvents'
+export { OrganizerEventCard } from '../../widgets/organizer-events/ui/OrganizerEventCard'
+export {
+  listHref,
+  parseSection,
+  sections,
+  type Section,
+} from './model/organizerEventList'

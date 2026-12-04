@@ -10,6 +10,7 @@ export type OrganizerEventsParams = {
 }
 
 export type OrganizerEventItem = EventSummary & {
+  meetingPoint?: string
   confirmedCount: number
   pendingCount: number
   attendedCount: number

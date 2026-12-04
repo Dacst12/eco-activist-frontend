@@ -1,6 +1,5 @@
-import { redirect } from 'next/navigation'
-import { routes } from '@/shared/config/routes'
+import { OrganizerOverview } from '@/widgets/organizer-overview'
 
 export default function OrganizerPage() {
-  redirect(routes.organizerEvents)
+  return <OrganizerOverview />
 }
