@@ -1,11 +1,14 @@
+import type { OrganizerProfile } from './organizerProfile'
+
 export type UserRole = 'volunteer' | 'organizer' | 'admin'
-export type OrganizerStatus = 'pending' | 'approved' | 'rejected'
+export type OrganizerStatus = 'incomplete' | 'pending' | 'approved' | 'rejected'
 
 export type User = {
   id: string
   name: string
   login: string
   role: UserRole
+  organizerProfile?: OrganizerProfile
   organizerStatus?: OrganizerStatus
 }
 

@@ -1,5 +1,10 @@
 import { http, HttpResponse } from 'msw'
-import type { LoginRequest, RegisterRequest, User } from '@/entities/user'
+import {
+  organizerProfileSchema,
+  type LoginRequest,
+  type RegisterRequest,
+  type User,
+} from '@/entities/user'
 import { MOCK_PASSWORD, users } from '../data/users'
 import {
   clearRefreshCookie,
@@ -55,7 +60,9 @@ export const authHandlers = [
       name: data.name,
       login: data.login,
       role: data.role,
-      ...(data.role === 'organizer' && { organizerStatus: 'pending' as const }),
+      ...(data.role === 'organizer' && {
+        organizerStatus: 'incomplete' as const,
+      }),
     }
     users.push(user)
     return authResponse(user, 201)
@@ -80,6 +87,58 @@ export const authHandlers = [
         headers: { 'Set-Cookie': clearRefreshCookie() },
       })
   ),
+
+  http.put('*/api/auth/me/organizer-profile', async ({ request }) => {
+    const id = readAccessToken(request.headers.get('Authorization'))
+    const user = users.find((item) => item.id === id)
+
+    if (!user) return new HttpResponse(null, { status: 401 })
+    if (user.role !== 'organizer')
+      return new HttpResponse(null, { status: 403 })
+
+    const parsed = organizerProfileSchema.safeParse(
+      await request.json().catch(() => null)
+    )
+
+    if (!parsed.success) {
+      return HttpResponse.json(
+        {
+          title: 'Проверьте поля профиля',
+          errors: parsed.error.flatten().fieldErrors,
+        },
+        { status: 400 }
+      )
+    }
+
+    if (user.organizerStatus === 'pending' && user.organizerProfile) {
+      const current = user.organizerProfile
+
+      if (
+        current.contact === parsed.data.contact &&
+        current.description === parsed.data.description
+      ) {
+        return HttpResponse.json(user)
+      }
+    }
+
+    if (
+      user.organizerStatus !== 'incomplete' &&
+      user.organizerStatus !== 'approved'
+    ) {
+      return HttpResponse.json(
+        { title: 'Профиль недоступен для изменения' },
+        { status: 409 }
+      )
+    }
+
+    user.organizerProfile = parsed.data
+
+    if (user.organizerStatus === 'incomplete') {
+      user.organizerStatus = 'pending'
+    }
+
+    return HttpResponse.json(user)
+  }),
 
   http.get('*/api/auth/me', ({ request }) => {
     const userId = readAccessToken(request.headers.get('Authorization'))

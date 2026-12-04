@@ -14,3 +14,7 @@ export {
   startSession,
   useSession,
 } from './api/session'
+export {
+  organizerProfileSchema,
+  type OrganizerProfile,
+} from './model/organizerProfile'
